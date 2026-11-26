@@ -67,8 +67,17 @@ Evidence: <raw inputs, reproduction or observations; known limitations>
 Return: <role output contract; verification and unresolved matters>
 ```
 
-For an independent review, supply requirements and raw changes rather than an
-expected verdict. Do not steer the reviewer toward the builder's conclusions.
+Start each new independent review in a fresh context. Disable inheritance of
+the parent conversation when the host offers that option, such as
+`fork_turns: "none"`. Give the reviewer the approved requirements and amendments,
+applicable project rules, and the original scoped diff with its base and
+reviewed snapshot. For a dirty checkout include the staged, unstaged and in-scope
+untracked changes. A readable saved patch and its snapshot are fine for a large
+diff. Keep builder conclusions and expected verdicts out of the brief.
+
+Resume the reviewer only to continue the same review of the same snapshot.
+If the host cannot provide a fresh context, use the inline fallback and report
+that the review ran in the current context.
 
 ## Chains and parallel work
 

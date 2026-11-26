@@ -236,6 +236,53 @@ class ManagerCLI(unittest.TestCase):
         result = self.cli("check", code=1)
         self.assertIn("Duplicate YAML key", "; ".join(result["errors"]))
 
+    def test_invocation_policy_must_agree_across_hosts(self):
+        path = self.repo / "skills/alpha/SKILL.md"
+        original = path.read_text()
+        path.write_text(original.replace("name: alpha\n", "name: alpha\ndisable-model-invocation: true\n"))
+        ui = path.parent / "agents/openai.yaml"
+        ui.parent.mkdir()
+        ui.write_text("policy:\n  allow_implicit_invocation: false\n")
+        self.assertEqual(self.cli("check")["status"], "ok")
+
+        ui.write_text("policy:\n  allow_implicit_invocation: true\n")
+        result = self.cli("check", code=1)
+        self.assertTrue(any("alpha" in error and "disable-model-invocation" in error
+                            and "allow_implicit_invocation" in error for error in result["errors"]))
+        self.deploy(code=1)
+        self.assertFalse(self.target.exists())
+
+        path.write_text(original)
+        self.assertEqual(self.cli("check")["status"], "ok")
+
+    def test_manifest_prints_a_stable_baseline_before_registration(self):
+        package = self.repo / "skills/gamma"
+        (package / "assets").mkdir(parents=True)
+        (package / "SKILL.md").write_text("---\nname: gamma\ndescription: Fixture package.\n---\n")
+        content = package / "assets/example.txt"
+        content.write_bytes(b"original")
+        script = package / "run.sh"
+        script.write_bytes(b"#!/bin/sh\n")
+        script.chmod(0o755)
+        catalog = self.repo / "sources.lock.json"
+        original_catalog = catalog.read_bytes()
+
+        before = self.cli("manifest", "gamma")["baseline_files"]
+        self.assertEqual(before, self.cli("manifest", "gamma")["baseline_files"])
+        self.assertEqual(set(before), {"SKILL.md", "assets/example.txt", "run.sh"})
+        self.assertEqual(before["assets/example.txt"], {
+            "sha256": hashlib.sha256(b"original").hexdigest(), "executable": False,
+        })
+        self.assertTrue(before["run.sh"]["executable"])
+
+        content.write_bytes(b"revision")
+        after = self.cli("manifest", "gamma")["baseline_files"]
+        self.assertEqual(after, {**before, "assets/example.txt": {
+            "sha256": hashlib.sha256(b"revision").hexdigest(), "executable": False,
+        }})
+        self.assertEqual(catalog.read_bytes(), original_catalog)
+        self.assertFalse(self.target.exists())
+
     def test_no_arguments_show_a_complete_catalog(self):
         result = self.cli()
         self.assertEqual(result["total"], 2)

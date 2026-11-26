@@ -82,9 +82,9 @@ def within(path, root):
     return path == root or root in path.parents
 
 
-def valid_name(value):
+def valid_name(value, *, code=1):
     if not isinstance(value, str) or not NAME.fullmatch(value) or len(value) > 64:
-        raise Failure(f"Invalid skill name: {value!r}", "Use a lowercase hyphenated directory name.")
+        raise Failure(f"Invalid skill name: {value!r}", "Use a lowercase hyphenated directory name.", code)
     return value
 
 
@@ -174,6 +174,21 @@ def markdown_links(path):
         yield unquote(parsed.path)
 
 
+def check_invocation_policy(name, frontmatter, policy):
+    if not isinstance(policy, dict):
+        raise Failure(f"{name}: agents/openai.yaml policy must be a mapping")
+
+    disabled = frontmatter.get("disable-model-invocation")
+    allowed = policy.get("allow_implicit_invocation")
+    if "disable-model-invocation" in frontmatter and not isinstance(disabled, bool):
+        raise Failure(f"{name}: SKILL.md disable-model-invocation must be a boolean")
+    if "allow_implicit_invocation" in policy and not isinstance(allowed, bool):
+        raise Failure(f"{name}: agents/openai.yaml policy.allow_implicit_invocation must be a boolean")
+    if disabled is not None and disabled == allowed:
+        raise Failure(f"{name}: SKILL.md disable-model-invocation and agents/openai.yaml "
+                      "policy.allow_implicit_invocation must be opposite booleans")
+
+
 def check(repo, lock, names=None):
     errors = []
     selected = select(lock, names)
@@ -184,7 +199,7 @@ def check(repo, lock, names=None):
     for name in selected:
         directory = repo / "skills" / name
         try:
-            metadata(directory)
+            frontmatter, _ = metadata(directory)
             files += len(manifest(directory))
             # Validate actual entry points and their directly linked reference docs.
             documents = {directory / "SKILL.md"}
@@ -205,12 +220,16 @@ def check(repo, lock, names=None):
                     elif reference.suffix == ".md" and reference.is_file():
                         documents.add(reference)
             ui = directory / "agents/openai.yaml"
+            settings = {}
             if ui.exists():
                 settings = yaml.load(ui.read_text(encoding="utf-8"), Loader=UniqueLoader) or {}
+                if not isinstance(settings, dict):
+                    raise Failure(f"{name}: agents/openai.yaml must be a mapping")
                 interface = settings.get("interface", {})
                 for field in ("icon_small", "icon_large"):
                     if field in interface and not (directory / interface[field]).is_file():
                         errors.append(f"{name}: missing {field} resource {interface[field]}")
+            check_invocation_policy(name, frontmatter, settings.get("policy", {}))
         except (Failure, OSError, yaml.YAMLError) as error:
             errors.append(str(error))
     return {"status": "ok" if not errors else "failed", "skills": len(selected), "files": files, "errors": errors}
@@ -593,7 +612,8 @@ def scalar(value):
 def toon(data, indent=0):
     lines = []
     prefix = " " * indent
-    for key, value in data.items():
+    for name, value in data.items():
+        key = name if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]*", name) else scalar(name)
         if isinstance(value, dict):
             lines.append(prefix + key + ":")
             lines.extend(toon(value, indent + 2))
@@ -632,8 +652,11 @@ def parser():
     root.add_argument("--repo", type=Path, default=REPO, help="Repository directory (default: this script's repository)")
     root.add_argument("--json", action="store_true", help="Output JSON instead of TOON")
     commands = root.add_subparsers(dest="command", parser_class=Parser)
-    for name in ("list", "show", "check", "diff", "install", "rollback", "upstream-check", "upstream-diff"):
-        command = commands.add_parser(name)
+    for name in ("list", "show", "manifest", "check", "diff", "install", "rollback", "upstream-check", "upstream-diff"):
+        if name == "manifest":
+            command = commands.add_parser(name, help="Print baseline_files for a skill directory")
+        else:
+            command = commands.add_parser(name)
         command.add_argument("--repo", type=Path, default=argparse.SUPPRESS)
         command.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
         if name in ("check", "diff", "install"):
@@ -649,8 +672,9 @@ def parser():
             command.add_argument("--migrate-from", action="append", default=[], help="Back up and retire matching legacy copies; repeatable")
         if name == "rollback":
             command.add_argument("--transaction", help="Transaction ID (default: latest installation or interrupted transaction)")
+        if name in ("show", "manifest"):
+            command.add_argument("skill", help="Directory name under skills/")
         if name == "show":
-            command.add_argument("skill")
             command.add_argument("--full", action="store_true", help="Include the full skill instructions")
         if name == "upstream-diff":
             command.add_argument("--source", default="mattpocock")
@@ -671,8 +695,17 @@ def main(argv=None):
             help_parser = subparsers.choices.get(args.command, argument_parser)
             raise Failure("unrecognized arguments: " + " ".join(unknown), help_parser.format_help().strip(), 2)
         repo = args.repo.expanduser().resolve()
-        lock = load_catalog(repo)
         command = args.command or "list"
+        if command == "manifest":
+            name = valid_name(args.skill, code=2)
+            directory = repo / "skills" / name
+            if not directory.is_dir() or not within(directory.resolve(), repo / "skills"):
+                raise Failure(f"Skill directory unavailable: {name}", "Use a package directory under skills/.", 2)
+            files = manifest(directory)
+            metadata(directory)
+            emit({"baseline_files": files}, as_json)
+            return 0
+        lock = load_catalog(repo)
         if command == "list":
             data = {"bin": str(Path(__file__).resolve()).replace(str(Path.home()), "~", 1),
                     "description": "Check, install and restore versioned skill packages", "total": len(lock["skills"]),

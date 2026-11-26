@@ -16,6 +16,7 @@
         "arch-review-to-epic": "skills/engineering/improve-codebase-architecture",
         "diagnosing-bugs": "skills/engineering/diagnosing-bugs",
         "domain-modeling": "skills/engineering/domain-modeling",
+        "retro": "skills/engineering/retro",
         "writing-for-agents": "skills/productivity/writing-for-agents"
       }
     },
@@ -1302,6 +1303,137 @@
         }
       },
       "dependencies": []
+    },
+    "retro": {
+      "origin": "mattpocock",
+      "upstream_source": "mattpocock",
+      "upstream_path": "skills/engineering/retro",
+      "baseline_files": {
+        "LICENSE": {
+          "sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+          "executable": false
+        },
+        "SKILL.md": {
+          "sha256": "e598f5b4c696ed78d58f1ba6cbb743caea20aa85ac1075aee24f87429dfb9471",
+          "executable": false
+        },
+        "agents/openai.yaml": {
+          "sha256": "d9c5afedab9823347b0771196e16744149c48b7bdf064c3e088a6daa5cc52e18",
+          "executable": false
+        }
+      },
+      "dependencies": [
+        "papercuts",
+        "writing-for-agents"
+      ]
+    },
+    "papercuts": {
+      "origin": "local",
+      "created_in": "skills/papercuts",
+      "tool": {
+        "repository": "https://github.com/treygoff24/papercuts",
+        "version": "0.2.0",
+        "license": "MIT"
+      },
+      "baseline_files": {
+        "SKILL.md": {
+          "sha256": "c43e0a76a25fed37abff1a12c5640540183186e156e8edef8cb957ec40896af9",
+          "executable": false
+        },
+        "agents/openai.yaml": {
+          "sha256": "a69b63138f52fa98b8ce49e83c8af0ca2e5deb48b4e8f0267699b206d400c934",
+          "executable": false
+        }
+      }
+    },
+    "multica-flow": {
+      "origin": "local",
+      "baseline_files": {
+        "SKILL.md": {
+          "sha256": "73eae2062e774d2dccbd9db5dcaeb77dc708a838b360187438cf107d4d25a6e2",
+          "executable": false
+        },
+        "references/analyst.md": {
+          "sha256": "e5ff233a6cd6f50229a8a95fa61064564c683f5060943cc86382bf6e6cb90a18",
+          "executable": false
+        },
+        "references/architect.md": {
+          "sha256": "d210b21739ff60b77a0aaf333ef5434ad89765b1e2fbd3ff7bd47dc4d5b5f337",
+          "executable": false
+        },
+        "references/coordinator.md": {
+          "sha256": "bdcb501f1ff2b687f0bfe1bea8f9b4ec890e31aceea68cb2795ec0450800128c",
+          "executable": false
+        },
+        "references/delivery.md": {
+          "sha256": "fe794d85f88e9f2c49a12827b83c6752620641b0412db6781abf3ea3dc98d67b",
+          "executable": false
+        },
+        "references/handoff.md": {
+          "sha256": "0ceefdbe1f38e1637b5cf34d970f270560dac1a5ce720886e138cfb9f073a3f4",
+          "executable": false
+        },
+        "references/hitl.md": {
+          "sha256": "ca5619344b2794818b2324d10b6e84ffa5faf4deb40cab994865526ed7b9045b",
+          "executable": false
+        },
+        "references/implementer.md": {
+          "sha256": "8cf4c3b641e3a6370c7fb11f8ff693b00c49f3cda7429344c836f2d28ee0b7c9",
+          "executable": false
+        },
+        "references/review-spec.md": {
+          "sha256": "0b171c5e7ee9016c0abf4fcc1893d174e0dc8bac8923304f48b5837ab00748bd",
+          "executable": false
+        },
+        "references/review-standards.md": {
+          "sha256": "c3e293fc3b9fc8cb16d8e7f79350c1f805a12829f329131367588598eb1c75c7",
+          "executable": false
+        },
+        "references/verifier.md": {
+          "sha256": "a7ef295020b295cc4d3f07f2f52aa7b1cf0633a88774274909af3e8f051a99bf",
+          "executable": false
+        }
+      },
+      "dependencies": [
+        "axi",
+        "caveman-commit",
+        "commit-push",
+        "diagnosing-bugs",
+        "domain-modeling",
+        "epic-to-issues",
+        "grill-me",
+        "how-would-you-do-it",
+        "implement",
+        "issue-dialogue",
+        "solution-council",
+        "verify-changes",
+        "what-next"
+      ]
+    },
+    "solution-council": {
+      "origin": "local",
+      "baseline_files": {
+        "SKILL.md": {
+          "sha256": "3e4441f7d52d62a8ddea9b16779850cc71dc4891ffb0f29337809f386016096f",
+          "executable": false
+        },
+        "references/packet.md": {
+          "sha256": "a6157dc71df759316993ff9e1dc644730ad45c2fd5919fc3e1bc149190edc2e3",
+          "executable": false
+        },
+        "references/protocol.md": {
+          "sha256": "bb6e40be104b7685a2430a620809217af5bbe2a47c189bfd14c60e043160accd",
+          "executable": false
+        },
+        "scripts/council.py": {
+          "sha256": "d4dc135d2f5f9fc189d6aa8ebff121b6028fc5f01ed4254f2f8b1f785b63bd9e",
+          "executable": false
+        }
+      },
+      "dependencies": [
+        "how-would-you-do-it",
+        "issue-dialogue"
+      ]
     }
   }
 }

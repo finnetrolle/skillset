@@ -1,0 +1,5 @@
+interface:
+  display_name: "Retro"
+  short_description: "Review a coding session and propose improvements"
+policy:
+  allow_implicit_invocation: false

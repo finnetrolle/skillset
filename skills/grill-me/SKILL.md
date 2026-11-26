@@ -39,6 +39,23 @@ Check these dimensions:
 
 For retrying failed work, also identify what prevents the same failure recurring.
 
+## Test a disputed decision
+
+When a consequential choice remains open after checking the facts and discussing
+it, try a short experiment if observing the behavior can settle it.
+
+1. Define one scenario and the observable result that would favor an option.
+   Build two minimal runnable prototypes in scratch space. Use the same test
+   data, starting state and actions in both. Vary only the disputed behavior
+   and keep the prototypes outside production paths.
+2. Run both and compare what happened against the criterion. Give a recommendation
+   with its observed reason. When the user owns the choice, show the difference
+   and ask one focused question. If the comparison is blocked or inconclusive,
+   keep the decision open and state what evidence is missing.
+3. On acceptance, use the handoff below to record the chosen behavior, the
+   observation that decided it, the reason for the choice and a reproducible
+   acceptance check in the task. Link a prototype only if it will stay accessible.
+
 ## Show interview progress
 
 Before each next question, show a short progress line in the user's language,

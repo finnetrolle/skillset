@@ -9,6 +9,9 @@ Review the architecture against the project's own normative sources, then conver
 
 ## Phase A: Architectural review
 
+Treat the reviewed checkout as read-only. Run temporary experiments in an
+isolated copy.
+
 ### 1. Gather context before judging
 
 Read, do not sample:
@@ -30,6 +33,10 @@ Evaluate in this order; each dimension yields findings of a distinct kind:
 4. **Operational posture.** Timeouts, health probes, graceful shutdown, observability (metrics/traces/structured logs), secret hygiene.
 5. **Future-stage readiness.** Whether current seams support the next stage without rework - praise or warn, do not demand premature abstraction.
 6. **Process gaps.** Scope items that are neither implemented nor tracked in the backlog registry. Untracked gaps are how a stage gets declared "done" while incomplete.
+
+For a consequential seam with a grounded follow-up change, use the
+[two-change maintainability check](references/sequential-changes.md). Include
+the affected contracts and repeated verification in next-stage readiness.
 
 ### 3. Findings discipline
 
