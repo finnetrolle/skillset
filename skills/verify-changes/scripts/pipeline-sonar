@@ -211,10 +211,10 @@ else
     scanner_args=(
         "-Dsonar.projectKey=${project_key}"
         "-Dsonar.projectName=${repo_name}"
-        "-Dsonar.sources=."
-        "-Dsonar.tests=."
-        "-Dsonar.exclusions=**/build/**,**/.gradle/**,**/.git/**,**/*.jar,**/*.klib,**/*.class,**/*.zip,**/src/test/**,**/src/*Test/**,**/src/commonTest/**,**/src/jvmTest/**,**/src/linuxX64Test/**,**/src/mingwX64Test/**"
-        "-Dsonar.test.inclusions=**/src/test/**,**/src/*Test/**,**/src/commonTest/**,**/src/jvmTest/**,**/src/linuxX64Test/**,**/src/mingwX64Test/**"
+        "-Dsonar.sources=${VERIFY_SONAR_SOURCES:-.}"
+        "-Dsonar.tests=${VERIFY_SONAR_TESTS:-.}"
+        "-Dsonar.exclusions=${VERIFY_SONAR_EXCLUSIONS:-**/build/**,**/.gradle/**,**/.git/**,**/*.jar,**/*.klib,**/*.class,**/*.zip,**/src/test/**,**/src/*Test/**,**/src/commonTest/**,**/src/jvmTest/**,**/src/linuxX64Test/**,**/src/mingwX64Test/**}"
+        "-Dsonar.test.inclusions=${VERIFY_SONAR_TEST_INCLUSIONS:-**/src/test/**,**/src/*Test/**,**/src/commonTest/**,**/src/jvmTest/**,**/src/linuxX64Test/**,**/src/mingwX64Test/**}"
         "-Dsonar.scm.disabled=true"
         "-Dsonar.working.directory=${out_dir}/.scannerwork"
     )
