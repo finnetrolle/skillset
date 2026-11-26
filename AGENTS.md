@@ -1,5 +1,8 @@
 # Skillset
 
+Use `AGENTS.md` for persistent agent instructions. Global rules belong in the
+host's global `AGENTS.md`; project-specific rules belong here.
+
 This repository is the source of truth for the user's skills. Edit `skills/`,
 then install explicitly; never edit deployed copies as part of repository work.
 

@@ -31,7 +31,7 @@ temporary experiment in an isolated copy.
 
 Read, do not sample:
 
-- Repository instructions (CLAUDE.md, CONTRIBUTING) - they encode local constraints.
+- Repository instructions (AGENTS.md, CONTRIBUTING) - they encode local constraints.
 - The normative source: spec/, requirements, ADRs. This is the yardstick. A finding without a normative reference is judgment and must be labeled as such.
 - All production code (for a small codebase) or the modules in scope plus their callers (for a large one).
 - All tests - to know what is verified versus merely claimed.
