@@ -31,6 +31,9 @@ relevant normative sections once; keep a compact contract/evidence map.
 
 Before coding, read the shared
 [acceptance evidence contract](../verify-changes/references/acceptance-evidence.md).
+Identify the project and issue gates from `AGENTS.md`, its linked profile and
+the accepted issue. Record the source, commands and applicability of those gates
+in the same manifest used for the verification handoff.
 Check how the exact agreed issue text and user amendments can be recovered for
 verification and completion. Record the source path, committed revision when
 available, and explicit amendments in the manifest. If the only agreed issue
@@ -70,6 +73,11 @@ settings: verified <model/effort> | current settings unverified; reason: <risk>.
 
 ## Implement
 
+Read [Ponytail](../ponytail/SKILL.md) before choosing the solution. Apply it
+within this issue, honoring the user's selected level or opt-out. Choose the
+simplest approach that meets the full accepted contract and the repository's
+quality, testing, and verification requirements.
+
 Follow the repository testing mode and the loaded `tdd` skill. Plan contracts,
 independent examples, old consumers and ownership before the first slice. Run
 cheap lint and affected old/new tests early, then the required final checks.
@@ -82,7 +90,9 @@ removal when the project requires it.
 
 For the exceptional worker route, use `fork_turns="none"` and a compact prompt:
 repository, issue/source revision, route, applicable instructions, acceptance and
-non-goals, baseline changes, testing mode, required validation and handoff ledger.
+non-goals, baseline changes, the Ponytail skill path and selected level or opt-out,
+testing mode, required validation and handoff ledger. Have the worker read and
+apply Ponytail for this issue when enabled.
 Do not invoke `$implement` recursively. The worker owns implementation and the
 verification handoff. Report closure only if required independent verification
 and the repository completion protocol also finish; the parent does not

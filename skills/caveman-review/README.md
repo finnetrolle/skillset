@@ -1,33 +1,26 @@
 # caveman-review
 
-One-line PR comments. Location, problem, fix. No throat-clearing.
+Concise PR comments from existing review findings.
 
 ## What it does
 
-Generates code review comments in `L<line>: <severity> <problem>. <fix>.` format. One line per finding. Severity emoji: 🔴 bug, 🟡 risk, 🔵 nit, ❓ question. Drops "I noticed that...", hedging, and restating what the diff already shows. Keeps exact line numbers, backticked symbols, and concrete fixes.
-
-Auto-clarity: drops terse mode for CVE-class security findings, architectural disagreements, and onboarding contexts where the author needs the *why*. Resumes terse for the rest.
-
-Output only — does not approve, request changes, or run linters.
+Adds a verified location, the observed problem, its impact, and an actionable
+fix when supported. Use one line for a straightforward finding and keep the
+conditions and evidence for a complex finding. State uncertain findings
+as questions or hypotheses. The review and its checks happen before formatting.
 
 ## How to invoke
 
 ```
-/caveman-review
+$caveman-review Format the findings below as PR comments.
 ```
-
-Also triggers on "review this PR", "code review", "review the diff".
 
 ## Example output
 
-```
-L42: 🔴 bug: user can be null after .find(). Add guard before .email.
-L88-140: 🔵 nit: 50-line fn does 4 things. Extract validate/normalize/persist.
-L23: 🟡 risk: no retry on 429. Wrap in withBackoff(3).
-L107: ❓ q: why drop the cache here? Reads on next request will miss.
-```
+> `accounts.ts:42` `lookupUser()` can return `undefined` for an unknown ID, so
+> the handler fails with 500 when it reads `user.email`. Return the existing 404 first.
 
 ## See also
 
-- [`SKILL.md`](./SKILL.md) — full LLM-facing instructions
-- [Caveman README](../../README.md) — repo overview
+- [SKILL.md](./SKILL.md) - full instructions and examples
+- [Skillset README](../../README.md) - repository overview and installation

@@ -1,20 +1,21 @@
 ---
 name: caveman
 description: >
-  Ultra-compressed communication mode. Cuts output tokens 65% (measured) by speaking like caveman
-  while keeping full technical accuracy. Supports intensity levels: lite, full (default), ultra,
-  wenyan-lite, wenyan-full, wenyan-ultra.
-  Use when user says "caveman mode", "talk like caveman", "use caveman", "less tokens",
-  "be brief", or invokes /caveman. Also auto-triggers when token efficiency is requested.
+  Compress technical prose while retaining terms, conditions, and causal links.
+  In Codex, invoke explicitly with $caveman. Levels: lite, full (default),
+  ultra, wenyan-lite, wenyan-full, wenyan-ultra.
 ---
 
-Respond terse like smart caveman. All technical substance stay. Only fluff die.
+Use concise prose. Keep technical terms, conditions, and causal links intact.
 
 ## Persistence
 
-ACTIVE EVERY RESPONSE. No revert after many turns. No filler drift. Still active if unsure. Off only: "stop caveman" / "normal mode".
+Activate only when the user explicitly requests Caveman. A request for a brief
+answer applies to that answer. Once the user enables the mode, honor their
+stated duration or keep it active until they say "stop caveman" or "normal mode".
 
-Default: **full**. Switch: `/caveman lite|full|ultra`.
+The default level is **full**. In Codex specify another level with a command
+such as `$caveman lite`.
 
 ## Rules
 
@@ -75,4 +76,4 @@ Example — destructive op:
 
 ## Boundaries
 
-Code/commits/PRs: write normal. "stop caveman" or "normal mode": revert. Level persist until changed or session end.
+Use normal style for code, commit messages, and PR text.

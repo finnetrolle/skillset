@@ -1,0 +1,6 @@
+interface:
+  display_name: "Caveman Review"
+  short_description: "Format review findings as concise PR comments"
+  default_prompt: "Use $caveman-review to format the findings below as PR comments."
+policy:
+  allow_implicit_invocation: false

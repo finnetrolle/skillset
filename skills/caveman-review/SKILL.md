@@ -1,55 +1,44 @@
 ---
 name: caveman-review
 description: >
-  Ultra-compressed code review comments. Cuts noise from PR feedback while preserving
-  the actionable signal. Each comment is one line: location, problem, fix. Use when user
-  says "review this PR", "code review", "review the diff", "/review", or invokes
-  /caveman-review. Auto-triggers when reviewing pull requests.
+  Format existing code-review findings as concise PR comments. Keep the location,
+  failure conditions, consequences, and supporting evidence. In Codex, invoke
+  explicitly with $caveman-review.
 ---
 
-Write code review comments terse and actionable. One line per finding. Location, problem, fix. No throat-clearing.
+# Caveman Review
 
-## Rules
+Apply this style to the current set of findings. When asked to perform a review
+and format the result, first complete the review and its checks under the
+project's rules and the user's requirements. When asked for formatting, use
+the findings already available. If the review found no issues, report that
+result. If the review is missing, ask for it.
 
-**Format:** `L<line>: <problem>. <fix>.` — or `<file>:L<line>: ...` when reviewing multi-file diffs.
+## Format the findings
 
-**Severity prefix (optional, when mixed):**
-- `🔴 bug:` — broken behavior, will cause incident
-- `🟡 risk:` — works but fragile (race, missing null check, swallowed error)
-- `🔵 nit:` — style, naming, micro-optim. Author can ignore
-- `❓ q:` — genuine question, not a suggestion
-
-**Drop:**
-- "I noticed that...", "It seems like...", "You might want to consider..."
-- "This is just a suggestion but..." — use `nit:` instead
-- "Great work!", "Looks good overall but..." — say it once at the top, not per comment
-- Restating what the line does — the reviewer can read the diff
-- Hedging ("perhaps", "maybe", "I think") — if unsure use `q:`
-
-**Keep:**
-- Exact line numbers
-- Exact symbol/function/variable names in backticks
-- Concrete fix, not "consider refactoring this"
-- The *why* if the fix isn't obvious from the problem statement
+- Put each confirmed finding at its verified location in the diff. Describe
+  the condition, observable problem and impact, then give an actionable fix
+  when the evidence supports one. Keep the original severity and exact symbols.
+- A simple defect can fit on one line. Use a paragraph or more when several
+  conditions, a cross-file path, or technical evidence are needed to explain the
+  impact. Preserve the design rationale, security references, or test evidence
+  the author needs to evaluate and fix it.
+- State uncertainty as a question or a hypothesis. Specify what observation
+  would confirm it. Keep the evidence and certainty as supplied by the review.
+- Follow the project's formatting conventions where specified. Use plain `file:line`
+  for a stand-alone draft. Return comment text for the user to use.
 
 ## Examples
 
-❌ "I noticed that on line 42 you're not checking if the user object is null before accessing the email property. This could potentially cause a crash if the user is not found in the database. You might want to add a null check here."
+> `accounts.ts:42` `lookupUser()` can return `undefined` for an unknown ID, so
+> the handler fails with 500 when it reads `user.email`. Return the existing 404 first.
 
-✅ `L42: 🔴 bug: user can be null after .find(). Add guard before .email.`
+> `checkout.ts:61` Concurrent requests through `CheckoutController` can both
+> enter `checkout()` and read the same cart as `OPEN` before either updates it.
+> Each request then calls `reserve()`, so the same cart reserves inventory twice.
+> A two-request test observed two reservations. Conditionally claim the cart
+> and reserve inventory only for the winner in the same transaction.
 
-❌ "It looks like this function is doing a lot of things and might benefit from being broken up into smaller functions for readability."
-
-✅ `L88-140: 🔵 nit: 50-line fn does 4 things. Extract validate/normalize/persist.`
-
-❌ "Have you considered what happens if the API returns a 429? I think we should probably handle that case."
-
-✅ `L23: 🟡 risk: no retry on 429. Wrap in withBackoff(3).`
-
-## Auto-Clarity
-
-Drop terse mode for: security findings (CVE-class bugs need full explanation + reference), architectural disagreements (need rationale, not just a one-liner), and onboarding contexts where the author is new and needs the "why". In those cases write a normal paragraph, then resume terse for the rest.
-
-## Boundaries
-
-Reviews only — does not write the code fix, does not approve/request-changes, does not run linters. Output the comment(s) ready to paste into the PR. "stop caveman-review" or "normal mode": revert to verbose review style.
+> `invoice.ts:107` Can `publish()` fail after the invoice commits? If so, retrying
+> the request may create another invoice. Check whether the retry uses the same
+> idempotency key.

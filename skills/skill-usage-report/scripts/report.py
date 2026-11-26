@@ -5,14 +5,24 @@ import argparse
 import bisect
 import collections
 import datetime as dt
+import itertools
 import json
+import os.path
 from pathlib import Path
 import re
+import shlex
 import sqlite3
 from zoneinfo import ZoneInfo
 
 SKILL_PATH = re.compile(r"(?P<path>(?:/|~[/\\])[^\s\"']*[/\\]skills[/\\](?:\.system[/\\])?(?P<name>[a-z][a-z0-9-]*)[/\\]SKILL\.md)\b", re.I)
 READ_VERB = re.compile(r"\b(cat|sed|head|tail|less|more|read_text|read_file|Get-Content|Read)\b", re.I)
+CODEX_SKILL_PATH = re.compile(
+    r"/(?:\.(?:agents|claude)/skills|\.codex/(?:skills(?:/\.system)?|"
+    r"plugins/cache/[^/]+/[^/]+/[^/]+/skills))/([a-z][a-z0-9-]*)/SKILL\.md$",
+    re.I,
+)
+SHELL_READERS = {"cat", "sed", "head", "tail", "less", "more", "get-content"}
+SHELL_BOUNDARY = re.compile(r"[;&|()\n]+")
 
 
 def instant(value):
@@ -37,6 +47,69 @@ def skill_reads(value, direct=False):
         if direct or READ_VERB.search(text[max(0, match.start() - 160):match.start()]):
             result.append(match.group("name").lower())
     return result
+
+
+def logged_path(value, cwd):
+    path = os.path.expanduser(value)
+    if not os.path.isabs(path):
+        if not cwd or not os.path.isabs(cwd):
+            return None
+        path = os.path.join(cwd, path)
+    return os.path.normpath(path)
+
+
+def shell_skill_reads(command, cwd):
+    if isinstance(command, list) and all(isinstance(word, str) for word in command):
+        if (len(command) >= 3 and os.path.basename(command[0]) in {"bash", "zsh", "sh"}
+                and command[1].startswith("-") and "c" in command[1]):
+            command = command[2]
+        else:
+            command = shlex.join(command)
+    if not isinstance(command, str) or "skill.md" not in command.lower():
+        return
+
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()<>\n")
+    lexer.whitespace = " \t\r"
+    lexer.whitespace_split = True
+    try:
+        # Embedded script or document bodies can contain example commands.
+        tokens = list(itertools.takewhile(lambda token: not token.startswith("<<"), lexer))
+    except ValueError:
+        return
+    words = []
+    for token in [*tokens, "\n"]:
+        if not SHELL_BOUNDARY.fullmatch(token):
+            words.append(token)
+            continue
+        if words and words[0] == "cd" and len(words) == 2:
+            cwd = logged_path(words[1], cwd)
+        elif words and os.path.basename(words[0]).lower() in SHELL_READERS:
+            for operand in words[1:]:
+                if operand.startswith(("<", ">")):
+                    break
+                if not operand.startswith("-"):
+                    path = logged_path(operand, cwd)
+                    match = CODEX_SKILL_PATH.search(path) if path else None
+                    if match:
+                        yield match[1].lower()
+        words.clear()
+
+
+def codex_skill_reads(payload, cwd):
+    if payload.get("name") not in (None, "exec_command", "shell_command", "shell"):
+        return
+    value = payload.get("input") or payload.get("arguments") or ""
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            pass
+    if isinstance(value, dict):
+        call_cwd = value.get("workdir")
+        if isinstance(call_cwd, str) and call_cwd:
+            cwd = logged_path(call_cwd, cwd)
+        value = value.get("cmd") or value.get("command")
+    yield from shell_skill_reads(value, cwd)
 
 
 def is_dev(cwd, git_origin, roots):
@@ -130,8 +203,10 @@ def codex(report, codex_home, start, stop, roots, all_tasks=False):
                 continue
             report.coverage["Codex files selected"] += 1
             activations = collections.defaultdict(list)
+            command_activations = collections.defaultdict(list)
             usages = collections.defaultdict(list)
             current = None
+            turn_cwd = cwd
             seen_responses = set()
             try:
                 with open(path, encoding="utf-8", errors="replace") as file:
@@ -144,14 +219,28 @@ def codex(report, codex_home, start, stop, roots, all_tasks=False):
                         kind = record.get("type")
                         if kind == "event_msg" and payload.get("type") == "task_started":
                             current = payload.get("turn_id")
+                            turn_cwd = cwd
+                        if kind == "turn_context":
+                            turn_cwd = payload.get("cwd") or cwd
+                        if kind == "event_msg" and payload.get("type") == "item_completed":
+                            turn_id = payload.get("turn_id")
+                            item = payload.get("item") or {}
+                            if turn_id in turns and item.get("type") == "CommandExecution":
+                                reads = command_activations[turn_id]
+                                start_ms = payload.get("started_at_ms")
+                                when = (start_ms / 1000 if isinstance(start_ms, (int, float))
+                                        else instant(record.get("timestamp")))
+                                if item.get("exit_code") == 0 and when is not None:
+                                    for skill in shell_skill_reads(item.get("command"), item.get("cwd") or cwd):
+                                        reads.append((when, skill))
+                            continue
                         if current not in turns and kind != "token_usage_record":
                             continue
                         when = instant(record.get("timestamp"))
                         if when is None:
                             continue
                         if kind == "response_item" and payload.get("type") in ("custom_tool_call", "function_call"):
-                            inp = payload.get("input") or payload.get("arguments") or ""
-                            for skill in skill_reads(inp):
+                            for skill in codex_skill_reads(payload, turn_cwd):
                                 activations[current].append((when, skill))
                         elif kind == "token_usage_record":
                             turn_id = payload.get("turn_id")
@@ -169,7 +258,9 @@ def codex(report, codex_home, start, stop, roots, all_tasks=False):
                 visited.add(task)
                 task = parents[task]
             for turn_id, (started, completed) in turns.items():
-                report.add_turn("Codex", task, activations[turn_id], usages[turn_id],
+                # A completed command records the actual argv, cwd and exit, including nested exec calls.
+                reads = command_activations.get(turn_id, activations[turn_id])
+                report.add_turn("Codex", task, reads, usages[turn_id],
                                 instant(completed), instant(started))
         s.close()
         h.close()
@@ -263,7 +354,7 @@ def markdown(report, start, stop, tz, all_tasks=False):
     lines = [f"# Использование скиллов {scope}", "",
              f"Период: {dt.datetime.fromtimestamp(start, tz):%d.%m.%Y %H:%M} - "
              f"{dt.datetime.fromtimestamp(stop, tz):%d.%m.%Y %H:%M} ({tz.key}).", "",
-             "| Скилл | Применений | Задач | Токенов после активации | Время после активации | Токенов/применение | Мин/применение | Источник |",
+             "| Скилл | Применений | Задач | Токенов всего после активации | Время после активации | Токенов/применение | Мин/применение | Источник |",
              "|---|---:|---:|---:|---:|---:|---:|---|"]
     for skill, row in sorted(report.rows.items(), key=lambda x: (-x[1]["uses"], x[0])):
         uses = row["uses"]
@@ -283,8 +374,12 @@ def markdown(report, start, stop, tz, all_tasks=False):
         lines.append(f"- Для {missing} этапов нет записей usage после активации; их токены не включены в суммы.")
     if report.coverage["Codex files unreadable"] or report.coverage["Claude Code files unreadable"]:
         lines.append("- Часть файлов не прочитана; покрытие неполное.")
-    lines.append("- Применение подтверждено вызовом `Skill` или чтением конкретного `SKILL.md`. "
-                 "Автоматически подгруженные инструкции без такого следа могут отсутствовать.")
+    lines.append("- Codex учитывает распознанные чтения `SKILL.md` из успешных команд. "
+                 "Для старых журналов без записей завершения используются прямые вызовы команд. "
+                 "Автоматические активации без записи о чтении могут отсутствовать.")
+    lines.append("- Claude Code учитывает вызовы `Skill` и распознанные чтения `SKILL.md`.")
+    lines.append("- Codex: `total_tokens` из записей usage суммирует входные и выходные токены. "
+                 "Кэшированный вход уже учтён во входных токенах и повторно не прибавляется.")
     lines.append("- Токены и время относятся к этапу после активации до следующего скилла или конца хода. "
                  "Это оценка связи с работой, а не изолированная стоимость скилла. Время включает ожидания; "
                  "суммы параллельных задач не равны рабочему времени человека.")

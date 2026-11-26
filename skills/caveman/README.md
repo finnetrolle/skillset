@@ -4,7 +4,9 @@ Talk like smart caveman. Same brain, fewer tokens.
 
 ## What it does
 
-Compress every model response to caveman-style prose. Drops articles, filler, pleasantries, and hedging. Keeps every technical detail, code block, error string, and symbol exact. Cuts 65% of output tokens (measured) with full accuracy preserved. Mode persists for the whole session until changed or stopped.
+Compress prose after an explicit request to enable Caveman. Keep technical
+terms, code, error strings, conditions and causal links. The mode lasts until
+changed or stopped, within any duration the user requests.
 
 Six intensity levels:
 
@@ -12,7 +14,7 @@ Six intensity levels:
 |-------|-------------|
 | `lite` | Drop filler/hedging. Sentences stay full. Professional but tight. |
 | `full` | Default. Drop articles, fragments OK, short synonyms. |
-| `ultra` | Bare fragments. Abbreviations (DB, auth, fn). Arrows for causality. |
+| `ultra` | Use short fragments and preserve the links between causes and effects. |
 | `wenyan-lite` | Classical Chinese register, light compression. |
 | `wenyan-full` | Maximum 文言文. 80-90% character reduction. |
 | `wenyan-ultra` | Extreme classical compression. |
@@ -22,10 +24,10 @@ Auto-clarity rule: caveman drops to normal prose for security warnings, irrevers
 ## How to invoke
 
 ```
-/caveman              # full mode (default)
-/caveman lite         # lighter compression
-/caveman ultra        # extreme compression
-/caveman wenyan       # classical Chinese
+$caveman              # full mode (default)
+$caveman lite         # lighter compression
+$caveman ultra        # extreme compression
+$caveman wenyan-full  # classical Chinese
 stop caveman          # back to normal prose
 ```
 
@@ -40,7 +42,7 @@ Caveman (full):
 > New object ref each render. Inline object prop = new ref = re-render. Wrap in `useMemo`.
 
 Caveman (ultra):
-> Inline obj prop → new ref → re-render. `useMemo`.
+> Inline object prop creates a new reference. Component re-renders. `useMemo`.
 
 ## See also
 
