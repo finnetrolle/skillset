@@ -292,6 +292,20 @@
         "verify-changes"
       ]
     },
+    "ralph-epic": {
+      "origin": "local",
+      "imported_from": "~/.codex/skills/ralph-epic",
+      "baseline_files": {
+        "SKILL.md": {
+          "sha256": "729b11c8918bb676bdf380fb457e9e8e6ff4a49f7575bbf595f0490e2b5851b7",
+          "executable": false
+        }
+      },
+      "dependencies": [
+        "implement",
+        "verify-changes"
+      ]
+    },
     "verify-changes": {
       "origin": "local",
       "imported_from": "~/.agents/skills/verify-changes",
@@ -1226,6 +1240,34 @@
           "executable": false
         }
       }
+    },
+    "efficiency-retro": {
+      "origin": "local",
+      "baseline_files": {
+        "SKILL.md": {
+          "sha256": "9befd343cd78cb853d7c20c474cd2e3627d0d5d4ff506967ef6cfabd73961dca",
+          "executable": false
+        },
+        "agents/openai.yaml": {
+          "sha256": "fb0c4303ec35bda16ca74925212cd56c362ed9ab8dc32c3ebe7c41866d7954ce",
+          "executable": false
+        },
+        "references/measurement.md": {
+          "sha256": "b66b198764b481e1669c1375226dfa18a1cc7d82d48959d954b892a549eba360",
+          "executable": false
+        },
+        "scripts/report.py": {
+          "sha256": "0807fc94021d379b86317af918468f182231e30f1c92e6a58e693fa25254ea0a",
+          "executable": false
+        },
+        "scripts/telemetry.py": {
+          "sha256": "eb45279e6a0cbed5d5c32774f7ddcea5ac0b0ff0054a72121186d8e13937b429",
+          "executable": false
+        }
+      },
+      "dependencies": [
+        "ponytail"
+      ]
     },
     "tdd": {
       "origin": "local",

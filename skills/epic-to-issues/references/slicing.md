@@ -12,13 +12,25 @@ Do not publish every mind-map leaf unchanged. A discovery branch often follows a
 
 | Mode | Use when | Shape |
 |---|---|---|
-| Tracer bullet | A product or system behavior can be exercised end to end | Smallest real path from input to observable result |
+| Tracer bullet | A product or system behavior can be exercised end to end | One complete path from input to an independently acceptable result, including jointly accepted steps |
 | Prefactoring | A narrow structural change is a hard prerequisite for one named slice | Refactor, then immediately deliver the unlocked slice |
 | Expand, migrate, contract | A shared interface or data shape has many consumers | Add compatibility, migrate bounded batches, remove old path |
 | Decision | An irreversible, costly, or human-owned choice is unresolved | Evidence, options, recommendation, named decision owner |
 | Module seam | A library or isolated component has a stable public contract | One consumer-visible capability tested through that contract |
 
 Research is not automatically a separate issue. Keep reversible discovery inside the implementation issue unless it needs a different owner, has an independent deliverable, or blocks several branches.
+
+## Issue boundaries
+
+Start from the epic's acceptance scenarios. Group steps of the same scenario that can be accepted on one snapshot, provided the combined change fits one fresh agent context and one meaningful review. Keep the steps and their targeted checks inside the issue. Apply the project's required gates to the combined snapshot.
+
+Keep a separate issue when the boundary earns its own acceptance:
+
+- It delivers a useful result independently or exposes a stable contract that unblocks independent work.
+- It captures a distinct decision requiring approval from its owner before dependent work.
+- It isolates a material risk with its own review, compatibility evidence, or rollout boundary, such as migration of existing data.
+
+Compare plausible granularity choices before proposing the graph. When Ralph Loop runs once per issue, count each separate handoff, snapshot and evidence check, required gate, independent review, and closure as part of that boundary's cost. Account for evidence reuse and the review and rework cost of a larger combined change. When choices materially differ, summarize the grouped scenario, reasons for keeping separate boundaries, and expected difference in review and verification cycles. Use prior timings when available and qualitative comparisons otherwise.
 
 ## Wide migrations
 
@@ -108,6 +120,9 @@ Mind map
 Issues
   ID | Title | Delivers | Mode | Blocked by | Requirements | Estimate | Confidence
 
+Granularity (when material)
+  Grouped steps | Separate boundaries and why | Review and verification cycles
+
 Frontier
   IDs that can start now
 
@@ -165,7 +180,7 @@ Before publishing, ask:
 - Is every requirement covered exactly somewhere, or deliberately shared and explained?
 - Are decisions separate from code when ownership differs?
 - Are blocker edges hard gates and acyclic?
-- Can each implementation issue be reviewed and demonstrated alone?
+- Can each implementation issue be reviewed and demonstrated alone, and does its boundary justify the additional delivery cycle?
 - Do migration or integration exceptions have explicit checks and completion rules?
 - Does every ready issue pass the readiness gate, with Draft items excluded from the frontier?
 - Does the frontier expose safe parallel work?

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ретро эффективности"
+  short_description: "Токены, кэш и время работы Codex"
+  default_prompt: "Используй $efficiency-retro для ретро текущей сессии Codex и предложи улучшения."

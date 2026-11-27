@@ -5,7 +5,7 @@ description: "Turn oversized plans, specs, or issues into linked epics and indep
 
 # Epic to Issues
 
-Convert uncertain scope into a navigable discovery map, then convert that map into a delivery graph of small, complete outcomes. Preserve the epic as the normative contract. Do not implement production code while decomposing it.
+Convert uncertain scope into a navigable discovery map, then convert that map into a delivery graph of coherent, independently acceptable outcomes. Preserve the epic as the normative contract. Do not implement production code while decomposing it.
 
 Read [the slicing guide](references/slicing.md) before choosing issue boundaries.
 
@@ -13,7 +13,7 @@ Read [the slicing guide](references/slicing.md) before choosing issue boundaries
 
 1. Gather context before proposing boundaries.
    - Read repository instructions, the target item, linked specs, ADRs, glossary, and backlog conventions.
-   - Sample adjacent issues to preserve naming, status, estimate, and acceptance style.
+   - Sample adjacent issues to preserve naming, status, estimate, and acceptance style. Read the project workflow for per-issue handoffs and checks, including Ralph Loop where used.
    - Inspect code only as needed to confirm public seams, dependencies, and realistic effort.
    - Identify the tracker. Prefer its native API or connector when available.
 2. Build a discovery mind map.
@@ -28,6 +28,7 @@ Read [the slicing guide](references/slicing.md) before choosing issue boundaries
    - Separate irreversible or human-owned decisions from implementation.
    - Permit a module-level slice only at a stable public seam.
 4. Draft the delivery graph.
+   - Apply the guide's issue-boundary test. Group the steps of one scenario that can be accepted on one snapshot.
    - Each implementation issue delivers a demonstrable result under its selected slicing mode.
    - Each issue must fit one fresh agent context and normally one reviewable change.
    - State acceptance criteria at the consumer or public seam.
@@ -37,7 +38,7 @@ Read [the slicing guide](references/slicing.md) before choosing issue boundaries
    - Reject cycles and compute the frontier using the guide's dependency rules.
 5. Run the proposal gate before mutation.
    - Show epic outcome, mind map, proposed issues, delivered behavior, mode, blockers, estimates, frontier, open decisions, and intended file or tracker changes.
-   - Check whether the granularity fits, blockers are genuine gates, and any issues should be merged or split. Resolve material feedback before publication.
+   - Use the guide's granularity comparison to justify separate issues and their acceptance cost. Confirm blockers are genuine gates and resolve material feedback before publication.
    - Ask for approval unless the user already explicitly authorized applying this exact decomposition now.
    - Resolve decisions that would materially change issue boundaries before publication.
 6. Publish after approval.
