@@ -81,6 +81,16 @@ quality, testing, and verification requirements.
 Follow the repository testing mode and the loaded `tdd` skill. Plan contracts,
 independent examples, old consumers and ownership before the first slice. Run
 cheap lint and affected old/new tests early, then the required final checks.
+
+When a behavioral contract is at risk, take the highest-risk one from the
+handoff or the issue. Name a plausible failure the happy path could miss,
+the input or event sequence that exposes it, and the public outcome the
+contract requires. Before the first full verification run, exercise that case
+at the affected public boundary. Reuse an existing test if its assertions
+distinguish the faulty outcome. Otherwise add a focused check. If it fails,
+fix the cause and rerun the case before proceeding. Link the passing result
+in the handoff ledger under the relevant criterion.
+
 Preserve unrelated changes. Apply the repository's work-item completion
 protocol only after the required verification gates have passed; completion
 edits may change inputs, so recheck applicability before reporting closure.
@@ -91,8 +101,9 @@ removal when the project requires it.
 For the exceptional worker route, use `fork_turns="none"` and a compact prompt:
 repository, issue/source revision, route, applicable instructions, acceptance and
 non-goals, baseline changes, the Ponytail skill path and selected level or opt-out,
-testing mode, required validation and handoff ledger. Have the worker read and
-apply Ponytail for this issue when enabled.
+testing mode, the selected counterexample when applicable, required validation
+and handoff ledger. Have the worker read and apply Ponytail for this issue
+when enabled.
 Do not invoke `$implement` recursively. The worker owns implementation and the
 verification handoff. Report closure only if required independent verification
 and the repository completion protocol also finish; the parent does not
